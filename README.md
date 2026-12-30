@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="CBS Sports Scraper API by Piloterr – scrape CBS Sports data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=cbssports-scraper"><img src="images/banner.png" alt="CBS Sports Scraper API by Piloterr – scrape CBS Sports data as JSON" width="100%"></a>
 </p>
 
 # CBS Sports Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=cbssports-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr CBS Sports Scraper API** lets you extract public data from CBS Sports as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **CBS Sports Article API** — Read one CBS Sports story: headline, byline, timestamps, and paragraphs.
-- **CBS Sports Search API** — List CBS Sports stories from the front page or a keyword.
+- **CBS Sports Article API** — Get the headline, author, dates, image and paragraphs of a CBS Sports article from its URL, for sports news monitoring, archiving or text analysis.
+- **CBS Sports Search API** — List CBS Sports headlines and links from the front page or a section URL, optionally filtered by words, to follow NFL, NBA and other sports news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [CBS Sports Article API](#cbs-sports-article-api) | `/v2/cbssports/article` | 100 | Read one CBS Sports story |
-| [CBS Sports Search API](#cbs-sports-search-api) | `/v2/cbssports/search` | 100 | List CBS Sports stories from the front page or a keyword. |
+| [CBS Sports Article API](#cbs-sports-article-api) | `/v2/cbssports/article` | 100 | Get the headline, author, dates, image and paragraphs of a CBS Sports article from its URL, for sports news monitoring, archiving or text analysis. |
+| [CBS Sports Search API](#cbs-sports-search-api) | `/v2/cbssports/search` | 100 | List CBS Sports headlines and links from the front page or a section URL, optionally filtered by words, to follow NFL, NBA and other sports news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=cbssports-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## CBS Sports Article API
 
-Read one CBS Sports story: headline, byline, timestamps, and paragraphs.
+Get the headline, author, dates, image and paragraphs of a CBS Sports article from its URL, for sports news monitoring, archiving or text analysis.
 
 `GET | POST https://api.piloterr.com/v2/cbssports/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one CBS Sports story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | CBS Sports article URL. |
+| `query` | string | ✅ | URL of a story on cbssports.com, such as a url value returned by CBS Sports Search. A path starting with a slash is also accepted. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/cbssports/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.cbssports.com/betting/news/college-football/",
+        "query": "https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/",
     },
     timeout=120,
 )
@@ -85,13 +85,15 @@ type CbsSportsArticle = {
   url?: string;
   title?: string;
   authors?: string[];
+  image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.cbssports.com/betting/news/college-football/",
+  "query": "https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/cbssports/article?${params}`, {
@@ -112,7 +114,7 @@ POST https://api.piloterr.com/v2/cbssports/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.cbssports.com/betting/news/college-football/"}
+{"query": "https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/"}
 ```
 </details>
 
@@ -122,17 +124,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.cbssports.com/betting/news/college-football/",
-  "title": "Best college football betting sites: Bet on college football in 2026",
+  "url": "https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/",
+  "title": "NFL Week 16 winners and losers: Bills near AFC's No. 1 seed, Rams' all-in season a bust",
   "authors": [
     "example"
   ],
+  "image_url": "https://sportshub.cbsistatic.com/i/2026/12/27/b0d5d234-6ab0-4671-bae2-dd5e40601f6d/gettyimages-2310753715-1.jpg",
   "paragraphs": [
-    "College football betting is among the most popular sports to bet on in the United States. Every Saturday from late August through Novembe…",
-    "Here, we want to provide an understanding of those different odds and markets so you can better comprehend the college football betting o…"
+    "Christmas week in the NFL featured more separation in the postseason race, especially at the top of the AFC, where the Buffalo Bills are …",
+    "For every team that moves closer to a playoff berth, there is a team teetering on elimination. The Los Angeles Rams are in the latter buc…"
   ],
-  "description": "Complete college football betting guide with market explanations, expert tips, and the best sportsbooks to bet on college football in 2026.",
-  "published_at": "2026-12-05T15:15:00+00:00"
+  "updated_at": "2026-12-28T00:26:12+00:00",
+  "description": "Postseason hopefuls delivered the best and worst of the holiday-week slate",
+  "published_at": "2026-12-27T23:43:00+00:00"
 }
 ```
 
@@ -140,16 +144,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names of the writers credited on the article. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph, at most 30. |
+| `updated_at` | string | Date and time of the last update, ISO 8601 with offset. |
+| `description` | string | Short summary published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601 with offset. |
 
 ## CBS Sports Search API
 
-List CBS Sports stories from the front page or a keyword.
+List CBS Sports headlines and links from the front page or a section URL, optionally filtered by words, to follow NFL, NBA and other sports news.
 
 `GET | POST https://api.piloterr.com/v2/cbssports/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +163,8 @@ List CBS Sports stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a CBS Sports URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a cbssports.com URL to list that page, or words that a front page headline must all contain. |
+| `page` | number | — | Page of the collected list, 20 links per page, starting at 1. |
 
 ### Python example
 
@@ -171,7 +177,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/cbssports/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.cbssports.com",
+        "query": "https://www.cbssports.com/nba/",
     },
     timeout=120,
 )
@@ -188,6 +194,7 @@ type CbsSportsSearch = {
   results?: {
     url?: string;
     title?: string;
+    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -199,7 +206,7 @@ type CbsSportsSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.cbssports.com",
+  "query": "https://www.cbssports.com/nba/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/cbssports/search?${params}`, {
@@ -220,7 +227,7 @@ POST https://api.piloterr.com/v2/cbssports/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.cbssports.com"}
+{"query": "https://www.cbssports.com/nba/"}
 ```
 </details>
 
@@ -232,8 +239,13 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
+      "url": "https://www.cbssports.com/nba/news/2027-top-50-nba-trade-deadline-candidates/",
+      "title": "Top 50 trade candidates",
+      "image_url": "https://sports.cbsimg.net/fly/images/league-logos/54.svg"
+    },
+    {
       "url": "https://www.cbssports.com/betting/news/college-football/",
-      "title": "Best college football betting sites: Bet on college football in 2026"
+      "title": "College Football Betting"
     }
   ],
   "pagination": {
@@ -250,10 +262,11 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Links listed on the page: title, url and, when the link has a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `results[].image_url` | string |  |
+| `pagination` | object | page, per_page (links returned), total_results and total_pages of the collected list, and next, which is null. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -287,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — CBS Sports plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — CBS Sports plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=cbssports-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -303,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/cbssports/article` **100**, `/v2/cbssports/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/cbssports/article` **100**, `/v2/cbssports/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=cbssports-scraper) for plans.
 
 ### What data does the CBS Sports API return?
 
-Each endpoint returns structured JSON: **CBS Sports Article** — `url`, `title`, `authors`, `paragraphs`, `description`, `published_at`; **CBS Sports Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **CBS Sports Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `updated_at`; **CBS Sports Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
 
 ### How do I paginate CBS Sports results?
 
@@ -346,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=cbssports-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=cbssports-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=cbssports-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=cbssports-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>CBS Sports is a trademark of its respective owner. This repository is not affiliated with or endorsed by CBS Sports. Examples are released under the MIT license.</sub>

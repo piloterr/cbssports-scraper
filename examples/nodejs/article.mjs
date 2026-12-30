@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.cbssports.com/betting/news/college-football/",
+  "query": "https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/cbssports/article?${params}`, {

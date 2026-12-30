@@ -14,7 +14,7 @@ public class ArticleExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://www.cbssports.com/betting/news/college-football/");
+        String query = "query=" + enc("https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/cbssports/article?" + query))

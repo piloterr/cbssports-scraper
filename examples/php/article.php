@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://www.cbssports.com/betting/news/college-football/',
+    'query' => 'https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/cbssports/article?' . $params);

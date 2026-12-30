@@ -5,7 +5,7 @@ require "net/http"
 require "uri"
 
 uri = URI("https://api.piloterr.com/v2/cbssports/article")
-uri.query = URI.encode_www_form('query' => 'https://www.cbssports.com/betting/news/college-football/')
+uri.query = URI.encode_www_form('query' => 'https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/')
 
 request = Net::HTTP::Get.new(uri)
 request["x-api-key"] = ENV.fetch("PILOTERR_API_KEY")

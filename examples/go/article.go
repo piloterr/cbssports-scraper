@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://www.cbssports.com/betting/news/college-football/")
+	params.Set("query", "https://www.cbssports.com/nfl/news/nfl-week-16-winners-losers-bills-no-1-seed-rams/")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/cbssports/article?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))
